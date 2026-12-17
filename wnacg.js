@@ -7,7 +7,7 @@ class Wnacg extends ComicSource {
     // unique id of the source
     key = "wnacg"
 
-    version = "1.2.2"
+    version = "1.2.3"
 
     minAppVersion = "1.0.0"
 
@@ -194,8 +194,15 @@ class Wnacg extends ComicSource {
         let imageEl = c.querySelector("div.pic_box > a > img")
             || c.querySelector("a.ImgA > img")
             || c.querySelector("div.itemImg > a > img")
-        let image = imageEl.attributes["src"];
-        image = `https:${image}`;
+        let image = imageEl ? imageEl.attributes["src"] : "";
+        if (!image) {
+            // 移动模板下缺封面的条目不会输出 img（桌面模板则是 nophoto.gif）
+            image = `${this.baseUrl}/statics/img/nophoto.gif`;
+        } else if (image.startsWith("//")) {
+            image = `https:${image}`;
+        } else if (image.startsWith("/")) {
+            image = `${this.baseUrl}${image}`;
+        }
         let nameEl = c.querySelector("div.info > div.title > a")
             || c.querySelector("a.txtA")
             || c.querySelector("div.itemTxt > a.title")
