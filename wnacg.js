@@ -7,7 +7,7 @@ class Wnacg extends ComicSource {
     // unique id of the source
     key = "wnacg"
 
-    version = "1.2.3"
+    version = "1.2.4"
 
     minAppVersion = "1.0.0"
 
@@ -189,8 +189,12 @@ class Wnacg extends ComicSource {
         let linkEl = c.querySelector("div.pic_box > a")
             || c.querySelector("a.ImgA")
             || c.querySelector("div.itemImg > a")
-        let link = linkEl.attributes["href"];
-        let id = RegExp("(?<=-aid-)[0-9]+").exec(link)[0];
+        if (!linkEl) return null
+        let link = linkEl.attributes["href"]
+        // 只认漫画详情链接；移动模板翻页时会混入广告条目（外链或 /link-index-aid-*）
+        let idMatch = /photos-index-aid-(\d+)/.exec(link)
+        if (!idMatch) return null
+        let id = idMatch[1]
         let imageEl = c.querySelector("div.pic_box > a > img")
             || c.querySelector("a.ImgA > img")
             || c.querySelector("div.itemImg > a > img")
@@ -207,7 +211,7 @@ class Wnacg extends ComicSource {
             || c.querySelector("a.txtA")
             || c.querySelector("div.itemTxt > a.title")
             || c.querySelector("a.ImgA > span")
-        let name = nameEl.text;
+        let name = nameEl ? nameEl.text : ""
         let infoEl = c.querySelector("div.info > div.info_col")
             || c.querySelector("span.info")
             || c.querySelector("span.pd")
@@ -322,7 +326,8 @@ class Wnacg extends ComicSource {
                         let comicBlock = comicBlocks[i]
                         let comicElements = comicBlock.querySelectorAll("div.gallary_wrap > ul.cc > li")
                         for (let comicElement of comicElements) {
-                            comics.push(this.parseComic(comicElement))
+                            let comic = this.parseComic(comicElement)
+                            if (comic) comics.push(comic)
                         }
                         result.push({
                             title: title,
@@ -342,7 +347,9 @@ class Wnacg extends ComicSource {
                         if (link && !link.startsWith("/") && !link.startsWith("http")) {
                             link = "/" + link
                         }
-                        let comics = box.querySelectorAll("ul.col_3_2 > li").map((e) => this.parseComic(e))
+                        let comics = box.querySelectorAll("ul.col_3_2 > li")
+                            .map((e) => this.parseComic(e))
+                            .filter((e) => e !== null)
                         if (comics.length === 0) continue
                         result.push({
                             title: title,
@@ -582,7 +589,8 @@ class Wnacg extends ComicSource {
             }
             let comics = []
             for (let comicElement of comicElements) {
-                comics.push(this.parseComic(comicElement))
+                let comic = this.parseComic(comicElement)
+                if (comic) comics.push(comic)
             }
             let pagesLink = document.querySelectorAll("div.f_left.paginator > a");
             let pages = pagesLink.length > 0 ? Number(pagesLink[pagesLink.length - 1].text) : 1
@@ -634,7 +642,8 @@ class Wnacg extends ComicSource {
                 }
                 let comics = []
                 for (let comicElement of comicElements) {
-                    comics.push(this.parseComic(comicElement))
+                    let comic = this.parseComic(comicElement)
+                    if (comic) comics.push(comic)
                 }
 
                 let pagesLink = document.querySelectorAll("div.f_left.paginator > a")
@@ -682,7 +691,8 @@ class Wnacg extends ComicSource {
             }
             let comics = []
             for (let comicElement of comicElements) {
-                comics.push(this.parseComic(comicElement))
+                let comic = this.parseComic(comicElement)
+                if (comic) comics.push(comic)
             }
             let pages
             let totalEl = document.querySelectorAll("p.result > b")
